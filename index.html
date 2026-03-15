@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Universo di Bianca — Buchi Bianchi</title>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+        canvas { display: block; }
+        
+        #hud {
+            position: absolute; top: 20px; left: 20px; z-index: 10;
+            color: rgba(255,255,255,0.6); font-family: 'Segoe UI', sans-serif;
+            pointer-events: none; backdrop-filter: blur(5px);
+            padding: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #whitehole {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            z-index: 20; background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, #000 100%);
+            color: #fff; visibility: hidden; opacity: 0; transition: 0.8s;
+            font-family: 'Segoe UI', sans-serif; text-align: center;
+        }
+        #whitehole.visible { visibility: visible; opacity: 1; }
+        
+        .card { max-width: 500px; padding: 30px; background: rgba(0,0,0,0.8); border-radius: 20px; border: 1px solid #444; }
+        button { margin-top: 20px; padding: 10px 20px; background: none; border: 1px solid #fff; color: #fff; cursor: pointer; border-radius: 20px; }
+        button:hover { background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+
+    <div id="hud">
+        <b>Fascio di Luce — Polvere Browniana</b><br>
+        Muovi il mouse. Clicca per il salto quantico.
+    </div>
+
+    <div id="whitehole">
+        <div class="card">
+            <h1>BUCO BIANCO</h1>
+            <p>Il tempo si inverte. La materia riemerge. <br> "La realtà non è come ci appare."</p>
+            <button onclick="closeWH()">Ritorna</button>
+        </div>
+    </div>
+
+    <canvas id="c"></canvas>
+
+<script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const whOverlay = document.getElementById('whitehole');
+    let w, h, particles = [];
+    let mouse = { x: -1000, y: -1000 };
+    let isCollapsing = false;
+
+    function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = (Math.random() - 0.5) * 200;
+            this.y = (Math.random() - 0.5) * h;
+            this.vx = (Math.random() - 0.5) * 1;
+            this.vy = (Math.random() - 0.5) * 1;
+            this.r = Math.random() * 2 + 1;
+        }
+        update() {
+            if (isCollapsing) {
+                this.vx += -this.x * 0.1;
+                this.vy += -this.y * 0.1;
+                this.vx *= 0.9; this.vy *= 0.9;
+            } else {
+                this.vx += (Math.random() - 0.5) * 0.2;
+                this.vy += (Math.random() - 0.5) * 0.2;
+                this.vx *= 0.98; this.vy *= 0.98;
+                if
